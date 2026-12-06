@@ -6,6 +6,9 @@ pipeline {
         skipStagesAfterUnstable()
     }
     stages {
+        stage('Prepare Emvironment'){
+            sh 'apt install maven -y'
+        }
         stage('Build') {
             steps {
                 sh 'mvn -B -DskipTests clean package'
