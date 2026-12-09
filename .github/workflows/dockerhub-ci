@@ -1,0 +1,28 @@
+name: Docker Hub CI
+
+on:
+  worksflow_dispatch:
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Calculate version
+        run: |
+          VERSION="1.0.$((GITHUB_RUN_NUMBER - 1))"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and push image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          build-args: VERSION=${{ env.VERSION }}
+          tags: simple-java-app:${{ env.VERSION }}
