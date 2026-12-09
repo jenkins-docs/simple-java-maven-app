@@ -25,4 +25,4 @@ jobs:
       with:
        context:
        push: true
-       tags: elaylevy/github_actions:"1.0."${{ github.run_number }}
+       tags: elaylevy/github_actions:"1.0." ${{ github.run_number }}
