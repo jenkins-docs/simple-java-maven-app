@@ -25,4 +25,4 @@ jobs:
       with:
        context:
        push: true
-       tags: elaylevy/github_actions:latest
+       tags: elaylevy/github_actions:${{ github.run_number }}
