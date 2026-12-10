@@ -22,4 +22,4 @@ jobs:
         with:
           push: true
           build-args: VERSION=${{ env.VERSION }}
-          tags: amitkatzen/simple-java-app:${{ env.VERSION }}
+          tags: amitkatzen/test-maven:${{ env.VERSION }}
