@@ -10,5 +10,5 @@ jobs:
     with:
       runner: self-hosted
       registry: ecr
-      image: ACCOUNT_ID.dkr.ecr.REGION.amazonaws.com/test-maven
+      image: 439996178603.dkr.ecr.us-east-1.amazonaws.com/amit-registry
       aws-region: REGION
