@@ -1,0 +1,14 @@
+name: ECR CI/CD
+
+on:
+  push:
+    branches: [AWS]
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+    with:
+      runner: self-hosted
+      registry: ecr
+      image: ACCOUNT_ID.dkr.ecr.REGION.amazonaws.com/test-maven
+      aws-region: REGION
