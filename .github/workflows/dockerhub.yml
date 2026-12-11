@@ -1,25 +1,17 @@
 name: Docker Hub CI
 
 on:
-  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    types: [closed]
 
 jobs:
-  build-and-push:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Calculate version
-        run: echo "VERSION=1.0.$((GITHUB_RUN_NUMBER - 1))" >> "$GITHUB_ENV"
-
-      - name: Login to Docker Hub
-        uses: docker/login-action@v4
-        with:
-          username: amitkatzen
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-
-      - name: Build and push image
-        uses: docker/build-push-action@v7
-        with:
-          push: true
-          build-args: VERSION=${{ env.VERSION }}
-          tags: amitkatzen/test-maven:${{ env.VERSION }}
+  build:
+    if: github.event.pull_request.merged == true
+    uses: ./.github/workflows/build.yml
+    with:
+      runner: ubuntu-latest
+      registry: dockerhub
+      image: amitkatzen/test-maven
+    secrets:
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
