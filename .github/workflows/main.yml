@@ -3,7 +3,7 @@ name: Build and push Docker image to dockerhub
 
 on:
   pull_request:
-    branches: [ "master" ]
+   branches: [ "master" ]
     
 jobs:  
 
