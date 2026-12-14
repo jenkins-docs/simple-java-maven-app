@@ -48,17 +48,22 @@ pipeline {
             }
         }
 
-        stage('Security Scan') {
-            steps {
-                echo '======== Scanning container image with Trivy ========'
-                sh '''
-                    trivy image \
-                        --severity HIGH,CRITICAL \
-                        ${IMAGE_NAME}:${IMAGE_TAG}
-                '''
-            }
-        }
 
+stage('Security Scan') {
+    steps {
+        echo '======== Scanning container image with Trivy ========'
+        sh 'chmod +x ./scripts/trivy.sh'
+        sh './scripts/trivy.sh "${IMAGE_NAME}:${IMAGE_TAG}"'
+    }
+
+    post {
+        always {
+            archiveArtifacts artifacts: 'trivy-report.html',
+                             allowEmptyArchive: true
+        }
+    }
+}
+    
         stage('Push to Docker Hub') {
             steps {
                 echo '======== Pushing image to Docker Hub ========'
