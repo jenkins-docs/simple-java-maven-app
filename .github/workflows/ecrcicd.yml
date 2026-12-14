@@ -7,41 +7,39 @@ on:
     branches: [ "master" ]
 
 jobs:
-
   build:
-
     runs-on: rf-self-hosted-test
 
+    env:
+      ECR_REPOSITORY: general/rf-maven
+      IMAGE_TAG: ${{ github.run_number }}
+
     steps:
-    - uses: actions/checkout@v4
-    - name: Increment Maven version
-      run: mvn -B build-helper:parse-version versions:set -DnewVersion='${parsedVersion.majorVersion}.${parsedVersion.minorVersion}.${{ github.run_number }}' versions:commit    
-    - name: Build the Docker image
-      run: docker build . --file Dockerfile --tag dvirb008/maven_hello_world:${{github.run_number}}
-   # - shell: bash
-    #  env:
-     #      SUPER_SECRET: ${{ secrets.DOCKER_PASS }}
+      - uses: actions/checkout@v4
+
+      - name: Increment Maven version
+        run: mvn -B build-helper:parse-version versions:set -DnewVersion='${parsedVersion.majorVersion}.${parsedVersion.minorVersion}.${{ github.run_number }}' versions:commit
+
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v2
+        uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-region: "eu-central-1"
+          aws-region: eu-central-1
+
       - name: Login to Amazon ECR
         id: login-ecr
-        uses: aws-actions/amazon-ecr-login@v1
+        uses: aws-actions/amazon-ecr-login@v2
+
       - name: Build Docker image
         id: build-image
         env:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
-          IMAGE_TAG: ${{github.run_number}}
         run: |
-          # Build the Docker image
-          docker buildx build --tag $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG .
+          docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG .
           echo "image=$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" >> $GITHUB_OUTPUT
-      #run: docker login -u dvirb008 -p "$SUPER_SECRET"
-    #- name: Push the Docker image
-     # run: docker push dvirb008/maven_hello_world:${{github.run_number}}
+
       - name: Push image to Amazon ECR
-        run: |
-          docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+        run: docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
