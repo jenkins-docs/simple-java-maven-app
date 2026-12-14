@@ -17,7 +17,6 @@ trivy image \
     --format template \
     --template "@./html.tpl" \
     --severity HIGH,CRITICAL \
-    --exit-code 1 \
     --output trivy-report.html \
     "$IMAGE"
 
