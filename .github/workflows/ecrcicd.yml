@@ -8,7 +8,7 @@ on:
 
 jobs:
   build:
-    runs-on: rf-self-hosted
+    runs-on: self-hosted
 
     env:
       ECR_REPOSITORY: general/rf-maven
