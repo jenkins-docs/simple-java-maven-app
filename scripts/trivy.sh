@@ -21,7 +21,7 @@ curl -fsSL "$URL" -o html.tpl
 echo "======== Exporting Podman image to OCI archive ========"
 
 podman save \
-    --format oci-archive \
+    --format docker-archive \
     -o "$ARCHIVE" \
     "$IMAGE"
 
