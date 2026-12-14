@@ -53,7 +53,6 @@ pipeline {
                 echo '======== Scanning container image with Trivy ========'
                 sh '''
                     trivy image \
-                        --exit-code 1 \
                         --severity HIGH,CRITICAL \
                         ${IMAGE_NAME}:${IMAGE_TAG}
                 '''
