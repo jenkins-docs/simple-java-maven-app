@@ -2,9 +2,9 @@ name: Docker Image CI
 
 on:
   push:
-    branches: [ "master" ]
+    branches: [ "AWS-infrastructure" ]
   pull_request:
-    branches: [ "master" ]
+    branches: [ "AWS-infrastructure" ]
 
 jobs:
   build:
