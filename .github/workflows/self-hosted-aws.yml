@@ -1,36 +1,36 @@
-name: Java CI with Maven
+name: Build and push Docker image self hosted
 
 on:
-  push:
-    branches: ["master"]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  build:
+  build-and-push:
     runs-on: self-hosted
-    environment: docker-token
+    env:
+      AWS_REGION: eu-north-1
+      ECR_REGISTRY: 336090301374.dkr.ecr.us-east-1.amazonaws.com
+      ECR_REPOSITORY: java-app
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Login to Docker Hub
-        uses: docker/login-action@v3
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERTOKEN }}
+      - name: Login to Amazon ECR
+        uses: aws-actions/amazon-ecr-login@v2
 
-      - name: Build Docker image
-        run: docker build -t ${{ secrets.DOCKERHUB_USERNAME }}/app:latest .
-      
-      - name: Configure AWS Credentials
-        uses: aws-actions/configure-aws-credentials@v2
-        with:
-          role-to-assume: arn:aws:iam::336090301374:policy/aws-docker-push
-          aws-region: us-east-1
-      - name: Push to ECR
-        id: ecr
-        uses: jwalton/gh-ecr-push@v2
-        with:
-          region: us-east-1
-          image: ${{ secrets.DOCKERHUB_USERNAME }}/app:latest
+      - name: Build and push image
+        run: |
+          IMAGE=$ECR_REGISTRY/$ECR_REPOSITORY:latest
+
+          docker build -t $IMAGE .
+          docker push $IMAGE
+
+      - name: Pull and test image
+        run: |
+          IMAGE=$ECR_REGISTRY/$ECR_REPOSITORY:latest
+
+          docker pull $IMAGE
+          docker run --rm $IMAGE
