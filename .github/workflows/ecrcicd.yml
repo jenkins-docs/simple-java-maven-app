@@ -10,7 +10,7 @@ jobs:
 
   build:
 
-    runs-on: rf-self-hosted
+    runs-on: rf-self-hosted-test
 
     steps:
     - uses: actions/checkout@v4
