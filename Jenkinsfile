@@ -9,7 +9,6 @@ pipeline {
 
     environment {
         IMAGE_NAME = 'docker.io/robotics1025/my-javaapp'
-        IMAGE_TAG = '1.0'
     }
 
     stages {
@@ -18,6 +17,15 @@ pipeline {
             steps {
                 echo '======== Checking source code ========'
                 checkout scm
+            }
+        }
+        stage("generate image tag") {
+            steps {
+                script {
+                    env.IMAGE_TAG=new Date().format("yyyyMMddHHmmss",
+                        TimeZone.getTimeZone('UTC'))
+                }
+                echo "Generated image tag: ${env.IMAGE_TAG}"
             }
         }
 
@@ -63,7 +71,7 @@ stage('Security Scan') {
         }
     }
 }
-    
+
         stage('Push to Docker Hub') {
             steps {
                 echo '======== Pushing image to Docker Hub ========'
